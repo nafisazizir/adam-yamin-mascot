@@ -93,7 +93,8 @@ float solid(vec3 p) {
   float plate = min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - bevel;
   float body = p.z > 0.0 ? max(plate, (p.z - heightAt(p.xy)) * 0.75) : plate;
   if (raised()) {
-    float edge = max(screenAt(p.xy) - uRoom - 1.0, -screenAt(p.xy));
+    // Ends right at the foot of the bezel; any further out and its border shows on the casing.
+    float edge = max(screenAt(p.xy) - (uBezel == 5 ? 12.0 : uRoom), -screenAt(p.xy));
     body = min(body, max(max((p.z - T - formAt(p.xy)) * 0.5, edge), -p.z));
   }
   return body;
