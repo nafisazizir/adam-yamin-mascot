@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Brain, type Expression, type EyeStyle } from './brain'
+import { DEFAULTS } from './defaults'
 import { renderer, type Bezel, type Density, type Glare, type Glow, type Pattern } from './renderer'
 import { getShape, type ShapeId } from './shapes'
 
@@ -37,7 +38,7 @@ export type MascotProps = {
   style?: CSSProperties
 }
 
-export function Mascot({ shape = 'wide-hexagon', holes = true, light = true, bezel = 'recess', glare: reflection = 'strip', unlit = true, pattern = 'classic', density = 'normal', eyes = 'soft', color = '#51514F', glow = '#4FC3FF', expression = 'neutral', size, interactive = true, still = false, label, className, style }: MascotProps) {
+export function Mascot({ shape = DEFAULTS.shape, holes = DEFAULTS.holes, light = DEFAULTS.light, bezel = DEFAULTS.bezel, glare: reflection = DEFAULTS.glare, unlit = DEFAULTS.unlit, pattern = DEFAULTS.pattern, density = DEFAULTS.density, eyes = DEFAULTS.eyes, color = DEFAULTS.color, glow = DEFAULTS.glow, expression = 'neutral', size, interactive = true, still = false, label, className, style }: MascotProps) {
   const glare = reflection === true ? 'strip' : reflection === false ? 'none' : reflection
   const ref = useRef<HTMLCanvasElement>(null)
   const look = useRef({ shape, holes, light, bezel, glare, unlit, pattern, density, color, glow })

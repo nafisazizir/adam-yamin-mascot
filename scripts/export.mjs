@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
-const [size = '1024', color = '51514F', out = 'exports'] = process.argv.slice(2)
+const [size = '1024', color = '33363B', out = 'exports'] = process.argv.slice(2)
 const shapes = ['octagon', 'wide-hexagon', 'trapezoid', 'cassette', 'folder', 'full-header']
 const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
 await server.listen()

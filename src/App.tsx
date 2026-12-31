@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import './app.css'
-import { BEZELS, DENSITIES, EXPRESSIONS, GLARES, EYES, Mascot, PATTERNS, SHAPES, type Bezel, type Density, type Glare, type Glow, type Pattern, type Expression, type EyeStyle, type ShapeId } from './mascot'
+import { BEZELS, DEFAULTS, DENSITIES, EXPRESSIONS, GLARES, EYES, Mascot, PATTERNS, SHAPES, type Bezel, type Density, type Glare, type Glow, type Pattern, type Expression, type EyeStyle, type ShapeId } from './mascot'
 
 const COLORS = [
   ['Pure black', '#000000'], ['Luxury black', '#0A0A0B'], ['Matte black', '#131315'], ['Charcoal', '#242528'], ['Gunmetal', '#33363B'],
@@ -9,7 +9,8 @@ const COLORS = [
 ] as const
 const GLOWS = [['White', '#FFFFFF'], ['Silver', '#AEB2B8'], ['Ice', '#4FC3FF'], ['Mint', '#4DFFB0'], ['Amber', '#FFB03A'], ['Rose', '#FF6FA0'], ['Violet', '#A98BFF']] as const
 /** Ready-made looks: folder, gasket and stripe throughout. */
-const LOOKS: { name: string; color: string; glow: Glow; glare: Glare; eyes: EyeStyle; light: boolean; expression: Expression }[] = [
+const LOOKS: { name: string; color: string; glow: Glow; glare: Glare; eyes: EyeStyle; light: boolean; expression: Expression; density?: Density }[] = [
+  { name: 'Signature', color: '#33363B', glow: '#FFFFFF', glare: 'rim', eyes: 'bar', light: false, expression: 'neutral', density: 'fine' },
   { name: 'Matte black', color: '#131315', glow: '#FFFFFF', glare: 'rim', eyes: 'soft', light: true, expression: 'neutral' },
   { name: 'Pure black', color: '#000000', glow: '#FFFFFF', glare: 'none', eyes: 'soft', light: false, expression: 'neutral' },
   { name: 'Luxury', color: '#0A0A0B', glow: '#FFFFFF', glare: 'soft', eyes: 'dots', light: false, expression: 'neutral' },
@@ -21,21 +22,24 @@ const LOOKS: { name: string; color: string; glow: Glow; glare: Glare; eyes: EyeS
 ]
 
 export function App() {
-  const [shape, setShape] = useState<ShapeId>('folder')
-  const [color, setColor] = useState<string>('#131315')
-  const [glow, setGlow] = useState<Glow>('#FFFFFF')
+  const [shape, setShape] = useState<ShapeId>(DEFAULTS.shape)
+  const [color, setColor] = useState<string>(DEFAULTS.color)
+  const [glow, setGlow] = useState<Glow>(DEFAULTS.glow)
   const [expression, setExpression] = useState<Expression>('neutral')
-  const [holes, setHoles] = useState(true)
-  const [light, setLight] = useState(true)
-  const [eyes, setEyes] = useState<EyeStyle>('soft')
-  const [bezel, setBezel] = useState<Bezel>('gasket')
-  const [glare, setGlare] = useState<Glare>('rim')
-  const [pattern, setPattern] = useState<Pattern>('stripe')
-  const [density, setDensity] = useState<Density>('normal')
-  const [unlit, setUnlit] = useState(true)
+  const [holes, setHoles] = useState(DEFAULTS.holes)
+  const [light, setLight] = useState(DEFAULTS.light)
+  const [eyes, setEyes] = useState<EyeStyle>(DEFAULTS.eyes)
+  const [bezel, setBezel] = useState<Bezel>(DEFAULTS.bezel)
+  const [glare, setGlare] = useState<Glare>(DEFAULTS.glare)
+  const [pattern, setPattern] = useState<Pattern>(DEFAULTS.pattern)
+  const [density, setDensity] = useState<Density>(DEFAULTS.density)
+  const [unlit, setUnlit] = useState(DEFAULTS.unlit)
   const [copied, setCopied] = useState(false)
   const drilled = SHAPES.find((s) => s.id === shape)!.holes.length > 0
-  const code = `<Mascot shape="${shape}"${holes || !drilled ? '' : ' holes={false}'}${light ? '' : ' light={false}'}${bezel === 'recess' ? '' : ` bezel="${bezel}"`}${glare === 'strip' ? '' : ` glare="${glare}"`}${unlit ? '' : ' unlit={false}'}${pattern === 'classic' ? '' : ` pattern="${pattern}"`}${density === 'normal' ? '' : ` density="${density}"`}${eyes === 'soft' ? '' : ` eyes="${eyes}"`} color="${color}" glow=${typeof glow === 'string' ? `"${glow}"` : `{['${glow[0]}', '${glow[1]}']}`} expression="${expression}" />`
+  // Only what differs from the defaults needs writing out.
+  const chosen = { shape, light, bezel, glare, unlit, pattern, density, eyes, color, glow, ...(drilled && { holes }) }
+  const props = Object.entries(chosen).filter(([k, v]) => v !== DEFAULTS[k as keyof typeof DEFAULTS]).map(([k, v]) => (typeof v === 'string' ? ` ${k}="${v}"` : v === true ? ` ${k}` : ` ${k}={${JSON.stringify(v)}}`))
+  const code = `<Mascot${props.join('')}${expression === 'neutral' ? '' : ` expression="${expression}"`} />`
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(code) } catch { return }
@@ -66,9 +70,9 @@ export function App() {
           <legend>Looks</legend>
           <div className="bezels looks">
             {LOOKS.map((l) => (
-              <button key={l.name} type="button" aria-label={`${l.name} look`} aria-pressed={shape === 'folder' && bezel === 'gasket' && pattern === 'stripe' && color === l.color && String(glow) === String(l.glow) && glare === l.glare && eyes === l.eyes && light === l.light}
-                onClick={() => { setShape('folder'); setBezel('gasket'); setPattern('stripe'); setColor(l.color); setGlow(l.glow); setGlare(l.glare); setEyes(l.eyes); setLight(l.light); setExpression(l.expression) }}>
-                <span><Mascot still shape="folder" bezel="gasket" pattern="stripe" color={l.color} glow={l.glow} glare={l.glare} eyes={l.eyes} light={l.light} expression={l.expression} /></span>
+              <button key={l.name} type="button" aria-label={`${l.name} look`} aria-pressed={shape === 'folder' && bezel === 'gasket' && pattern === 'stripe' && color === l.color && String(glow) === String(l.glow) && glare === l.glare && eyes === l.eyes && light === l.light && density === (l.density ?? 'normal')}
+                onClick={() => { setShape('folder'); setBezel('gasket'); setPattern('stripe'); setDensity(l.density ?? 'normal'); setColor(l.color); setGlow(l.glow); setGlare(l.glare); setEyes(l.eyes); setLight(l.light); setExpression(l.expression) }}>
+                <span><Mascot still shape="folder" bezel="gasket" pattern="stripe" density={l.density ?? 'normal'} color={l.color} glow={l.glow} glare={l.glare} eyes={l.eyes} light={l.light} expression={l.expression} /></span>
                 {l.name}
               </button>
             ))}

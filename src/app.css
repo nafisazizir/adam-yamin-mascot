@@ -33,7 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .bezels button { padding: 2px 2px 7px; border-radius: 11px; font-size: 13px; text-transform: capitalize; }
 .bezels button:hover { background: #f6f6f6; }
 .bezels button[aria-pressed='true'] { background: #e4e4e4; }
-.bezels.looks { grid-template-columns: repeat(4, 1fr); }
+.bezels.looks { grid-template-columns: repeat(3, 1fr); }
 .bezels span { display: block; aspect-ratio: 1.12; overflow: hidden; border-radius: 9px; }
 .bezels canvas { pointer-events: none; margin: -21% -16%; width: 132% !important; }
 .pair { display: flex; gap: 14px 32px; flex-wrap: wrap; }
